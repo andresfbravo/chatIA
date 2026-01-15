@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  agenda-assistant:
+    build: .
+    container_name: agenda-assistant
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
