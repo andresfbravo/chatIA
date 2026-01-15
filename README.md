@@ -1,102 +1,131 @@
 # Asistente de Agenda IA
 
-Este proyecto es un asistente inteligente que permite gestionar una agenda de eventos (crear, consultar, eliminar) utilizando lenguaje natural. Está construido con **LangChain** para la lógica del agente y **Streamlit** para la interfaz de usuario.
+Asistente inteligente que permite gestionar una agenda de eventos (crear, consultar, eliminar) utilizando **lenguaje natural**. Construido con **Ollama + Llama 3.2** (LLM local gratuito), **LangChain** y **Streamlit**.
+
+## ✨ Características
+
+- 🤖 **100% Gratuito**: Usa Ollama con Llama 3.2 (sin costos de API)
+- 🔒 **Privado**: Todo se ejecuta localmente, sin enviar datos a la nube
+- 📅 **Gestión completa**: Agregar, consultar y eliminar eventos
+- 💬 **Lenguaje natural**: Interactúa como si hablaras con un asistente
+- 🐳 **Dockerizado**: Fácil despliegue con Docker Compose
 
 ## Arquitectura
-
-El proyecto sigue una arquitectura modular:
 
 ```
 chatIA/
 ├── src/
 │   ├── __init__.py
 │   ├── app.py              # Streamlit frontend
-│   ├── agent.py            # LangChain agent configuration
-│   └── utils.py            # Excel manipulation functions
+│   ├── agent.py            # Agente LangChain + Ollama
+│   └── utils.py            # Funciones de Excel
 ├── tests/
-│   └── test_utils.py       # Unit tests
+│   └── test_utils.py       # Tests unitarios
 ├── data/
-│   └── agenda.xlsx         # Excel data file (auto-generated)
-├── .env                    # Environment variables (gitignored)
-├── .env.example            # Template for environment variables
-├── Dockerfile              # Docker image definition
-├── docker-compose.yml      # Docker Compose configuration
-├── requirements.txt        # Python dependencies
-└── README.md               # This file
+│   └── agenda.xlsx         # Base de datos Excel
+├── Dockerfile
+├── docker-compose.yml
+└── requirements.txt
 ```
 
 ### Componentes
 
-- **Frontend (`src/app.py`)**: Interfaz de usuario construida con Streamlit. Captura la entrada del usuario y muestra las respuestas del agente.
-- **Backend / Agente (`src/agent.py`)**: Configuración del agente de LangChain utilizando OpenAI Functions. Interpreta las intenciones del usuario y decide qué herramienta invocar.
-- **Lógica de Negocio (`src/utils.py`)**: Contiene las funciones core para manipular el archivo Excel (`data/agenda.xlsx`), que actúa como base de datos persistente.
-- **Datos (`data/agenda.xlsx`)**: Archivo Excel donde se almacenan los eventos con columnas: Evento, Fecha, Hora.
+- **Frontend**: Streamlit con interfaz de chat
+- **Agente**: LangChain con Ollama (Llama 3.2) para procesamiento de lenguaje natural
+- **Almacenamiento**: Excel (`data/agenda.xlsx`) con columnas: Evento, Fecha, Hora
 
 ## Requisitos
 
 - Python 3.9+
-- Una API Key de OpenAI
-- Docker (opcional, para ejecución en contenedor)
+- **Ollama** (para ejecución local)
+- Docker (opcional)
 
 ## Instalación y Ejecución
 
-### Opción 1: Ejecución Local
+### Opción 1: Ejecución Local con Ollama
 
-1.  **Instalar dependencias**:
+1.  **Instalar Ollama**:
+    ```bash
+    brew install ollama
+    ```
+
+2.  **Iniciar Ollama y descargar modelo**:
+    ```bash
+    # Iniciar servicio
+    brew services start ollama
+    
+    # Descargar Llama 3.2 (2GB)
+    ollama pull llama3.2
+    ```
+
+3.  **Instalar dependencias Python**:
     ```bash
     pip install -r requirements.txt
     ```
 
-2.  **Configurar variables de entorno**:
+4.  **Ejecutar la aplicación**:
     ```bash
-    cp .env.example .env
-    ```
-    Edita `.env` y agrega tu `OPENAI_API_KEY`.
-
-3.  **Ejecutar la aplicación**:
-    ```bash
-    python -m streamlit run src/app.py
+    python3 -m streamlit run src/app.py
     ```
 
-4.  La aplicación se abrirá en `http://localhost:8501`.
+5.  Abrir `http://localhost:8501` en tu navegador
 
-### Opción 2: Ejecución con Docker
+### Opción 2: Docker (Requiere Ollama en host)
 
-1.  **Configurar variables de entorno**:
+> **Nota**: Docker ejecutará la app, pero Ollama debe estar corriendo en tu máquina host.
+
+1.  **Asegúrate de que Ollama esté corriendo**:
     ```bash
-    cp .env.example .env
+    brew services start ollama
+    ollama pull llama3.2
     ```
-    Edita `.env` y agrega tu `OPENAI_API_KEY`.
 
-2.  **Construir y ejecutar con Docker Compose**:
+2.  **Construir y ejecutar**:
     ```bash
     docker-compose up --build
     ```
 
-3.  La aplicación estará disponible en `http://localhost:8501`.
+3.  Abrir `http://localhost:8501`
 
-4.  **Detener el contenedor**:
+4.  **Detener**:
     ```bash
     docker-compose down
     ```
 
 ## Uso
 
-Interactúa con el asistente escribiendo comandos en el chat, por ejemplo:
+Interactúa con el asistente usando lenguaje natural:
 
-- "Agendar una cita con el médico el 2024-12-15 a las 3:00pm"
-- "¿Qué tengo programado para el 2024-12-15?"
-- "Eliminar la cita del médico del 2024-12-15"
+```
+✅ "Agenda odontología hoy a las 10am"
+✅ "¿Qué tengo para mañana?"
+✅ "Eliminar la cita del médico del 2026-01-20"
+✅ "Agendar reunión con el equipo el 2026-01-25 a las 14:30"
+```
+
+El asistente entiende:
+- Fechas relativas: "hoy", "mañana"
+- Formatos de hora: "10am", "14:30", "3pm"
+- Comandos en español natural
 
 ## Testing
 
-Ejecutar tests unitarios:
+Ejecutar tests:
 ```bash
-python -m pytest tests/
+PYTHONPATH=/Users/andresfbravo/Proyects/chatIA python3 tests/test_utils.py
 ```
 
-O ejecutar el test directamente:
-```bash
-python tests/test_utils.py
-```
+## Tecnologías
 
+- **LLM**: Ollama + Llama 3.2 (local, gratuito)
+- **Framework**: LangChain
+- **Frontend**: Streamlit
+- **Almacenamiento**: Pandas + OpenPyXL (Excel)
+- **Containerización**: Docker + Docker Compose
+
+## Notas
+
+- Los datos se guardan en `data/agenda.xlsx`
+- El formato de fechas es `YYYY-MM-DD`
+- El formato de horas es `HH:MM` (24 horas)
+- Ollama debe estar corriendo para que funcione el asistente
