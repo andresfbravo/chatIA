@@ -70,22 +70,20 @@ chatIA/
 
 5.  Abrir `http://localhost:8501` en tu navegador
 
-### Opción 2: Docker (Requiere Ollama en host)
+### Opción 2: Docker (Todo en Uno)
 
-> **Nota**: Docker ejecutará la app, pero Ollama debe estar corriendo en tu máquina host.
+Esta opción levanta todo el stack (App + Ollama + Modelo) dentro de Docker. Ideal para despliegues en servidores limpios.
 
-1.  **Asegúrate de que Ollama esté corriendo**:
-    ```bash
-    brew services start ollama
-    ollama pull llama3.2
-    ```
-
-2.  **Construir y ejecutar**:
+1.  **Construir y ejecutar**:
     ```bash
     docker-compose up --build
     ```
 
-3.  Abrir `http://localhost:8501`
+2.  **Esperar la inicialización**:
+    - La primera vez tomará unos minutos mientras descarga la imagen de Ollama y el modelo `llama3.2` (2GB).
+    - Verás logs indicando "Model pulled successfully!".
+
+3.  Abrir `http://localhost:8501`.
 
 4.  **Detener**:
     ```bash

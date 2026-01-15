@@ -1,6 +1,7 @@
 version: '3.8'
 
 services:
+  # Main Application
   agenda-assistant:
     build: .
     container_name: agenda-assistant
@@ -11,4 +12,35 @@ services:
       - ./.env:/app/.env
     environment:
       - PYTHONUNBUFFERED=1
+      - OLLAMA_BASE_URL=http://ollama:11434
+    depends_on:
+      - ollama
+      - model-puller
     restart: unless-stopped
+
+  # Ollama Service (LLM)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: always
+
+  # Utility to pull the model automatically on startup
+  model-puller:
+    image: curlimages/curl
+    container_name: model-puller
+    command: >
+      /bin/sh -c "
+      echo 'Waiting for Ollama service...' &&
+      until curl -s http://ollama:11434 > /dev/null; do sleep 2; done &&
+      echo 'Ollama available. Pulling llama3.2 model...' &&
+      curl -X POST http://ollama:11434/api/pull -d '{\"name\": \"llama3.2\"}' &&
+      echo 'Model pulled successfully!' "
+    depends_on:
+      - ollama
+
+volumes:
+  ollama_data:
