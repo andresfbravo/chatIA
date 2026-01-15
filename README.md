@@ -110,7 +110,7 @@ El asistente entiende:
 
 Ejecutar tests:
 ```bash
-PYTHONPATH=/Users/andresfbravo/Proyects/chatIA python3 tests/test_utils.py
+PYTHONPATH=. python3 tests/test_utils.py
 ```
 
 ## Tecnologías
